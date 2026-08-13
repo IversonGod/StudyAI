@@ -1,26 +1,249 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: #0F172A;
+  --color-foreground: #E2E8F0;
+  --color-primary: #0047BB;
+  --color-secondary: #64748B;
+  --color-tertiary: #E2E8F0;
+  --color-neutral: #0F172A;
+  --color-surface: #1E293B;
+  --color-surface-light: #334155;
+  --color-border: #475569;
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-hanken-grotesk);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root {
+  --background: #0F172A;
+  --foreground: #E2E8F0;
 }
+
+.light {
+  --background: #F8FAFC;
+  --foreground: #0F172A;
+}
+
+.light body {
+  background: #F8FAFC;
+  color: #0F172A;
+}
+
+.light .bg-white\/\[0\.05\] { background: rgba(0,0,0,0.04); }
+.light .bg-white\/\[0\.06\] { background: rgba(0,0,0,0.05); }
+.light .bg-white\/\[0\.07\] { background: rgba(0,0,0,0.06); }
+.light .bg-white\/\[0\.08\] { background: rgba(0,0,0,0.07); }
+.light .bg-white\/\[0\.1\] { background: rgba(0,0,0,0.08); }
+.light .bg-white\/\[0\.12\] { background: rgba(0,0,0,0.1); }
+.light .border-white\/\[0\.05\] { border-color: rgba(0,0,0,0.08); }
+.light .border-white\/\[0\.08\] { border-color: rgba(0,0,0,0.1); }
+.light .border-white\/\[0\.1\] { border-color: rgba(0,0,0,0.12); }
+.light .border-white\/\[0\.12\] { border-color: rgba(0,0,0,0.15); }
+.light .border-white\/\[0\.2\] { border-color: rgba(0,0,0,0.15); }
+.light .text-white { color: #0F172A; }
+.light .text-white\/\[0\.3\] { color: rgba(0,0,0,0.3); }
+.light .text-white\/\[0\.4\] { color: rgba(0,0,0,0.4); }
+.light .text-white\/\[0\.5\] { color: rgba(0,0,0,0.5); }
+.light .text-white\/\[0\.6\] { color: rgba(0,0,0,0.5); }
+.light .text-white\/\[0\.7\] { color: rgba(0,0,0,0.6); }
+.light .text-white\/\[0\.8\] { color: rgba(0,0,0,0.7); }
+.light .text-white\/70 { color: rgba(0,0,0,0.6); }
+.light .text-white\/80 { color: rgba(0,0,0,0.7); }
+.light .hover\:bg-white\/\[0\.08\]:hover { background: rgba(0,0,0,0.07); }
+.light .hover\:bg-white\/\[0\.1\]:hover { background: rgba(0,0,0,0.08); }
+.light .hover\:bg-white\/10:hover { background: rgba(0,0,0,0.08); }
+.light .hover\:bg-white\/20:hover { background: rgba(0,0,0,0.1); }
+.light .bg-white\/\[0\.05\]\.backdrop-blur-xl { background: rgba(255,255,255,0.9); backdrop-filter: 24px; }
+.light .bg-black\/60 { background: rgba(0,0,0,0.4); }
+.light .bg-\[0\.08\] { background: rgba(0,0,0,0.08); }
+.light .bg-white\/\[0\.08\]\.overflow-hidden { background: rgba(0,0,0,0.08); }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+}
+
+* {
+  scrollbar-color: rgba(255,255,255,0.2) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,0.2);
+  border-radius: 4px;
+  border: 1px solid rgba(255,255,255,0.05);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255,255,255,0.35);
+}
+
+.light * {
+  scrollbar-color: rgba(0,0,0,0.2) transparent;
+}
+
+.light ::-webkit-scrollbar-thumb {
+  background: rgba(0,0,0,0.2);
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 20px rgba(139, 92, 246, 0.3); }
+  50% { box-shadow: 0 0 40px rgba(139, 92, 246, 0.5); }
+}
+
+@keyframes gradient-shift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+.animate-gradient {
+  background-size: 200% 200%;
+  animation: gradient-shift 3s ease infinite;
+}
+
+.glass-card {
+  background: rgba(30, 41, 59, 0.8);
+  backdrop-filter: blur(24px);
+  border: 1px solid rgba(71, 85, 105, 0.3);
+}
+
+.light .glass-card {
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.text-gradient {
+  background: linear-gradient(135deg, #0047BB, #64748B, #E2E8F0);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.bg-mesh {
+  background-image:
+    radial-gradient(at 40% 20%, rgba(0, 71, 187, 0.15) 0px, transparent 50%),
+    radial-gradient(at 80% 0%, rgba(100, 116, 139, 0.1) 0px, transparent 50%),
+    radial-gradient(at 0% 50%, rgba(226, 232, 240, 0.08) 0px, transparent 50%);
+}
+
+/* Fix native select dropdowns in dark mode */
+select {
+  color-scheme: dark;
+}
+
+select option {
+  background-color: #1E293B;
+  color: #E2E8F0;
+  padding: 8px 12px;
+}
+
+select option:hover,
+select option:focus,
+select option:active,
+select option:checked {
+  background-color: #0047BB;
+  color: #ffffff;
+}
+
+.light select {
+  color-scheme: light;
+}
+
+.light select option {
+  background-color: #ffffff;
+  color: #0F172A;
+}
+
+.light select option:hover,
+.light select option:focus,
+.light select option:active,
+.light select option:checked {
+  background-color: #0047BB;
+  color: #ffffff;
+}
+
+/* ===== Yu-Gi-Oh duel theme (quiz battle lobby) ===== */
+.duel-bg {
+  background:
+    radial-gradient(ellipse at 20% 8%, rgba(139, 92, 246, 0.28), transparent 55%),
+    radial-gradient(ellipse at 85% 90%, rgba(76, 29, 149, 0.5), transparent 60%),
+    radial-gradient(ellipse at 50% 45%, rgba(30, 10, 70, 0.65), transparent 72%),
+    linear-gradient(160deg, #17082e 0%, #2b1149 48%, #10051f 100%);
+}
+
+.duel-grid-overlay {
+  background-image:
+    linear-gradient(rgba(255, 215, 120, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 215, 120, 0.05) 1px, transparent 1px);
+  background-size: 46px 46px;
+  -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 78%);
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 78%);
+}
+
+.duel-gold-text {
+  background: linear-gradient(180deg, #fff3c4 0%, #f5c542 45%, #b37f16 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.duel-frame {
+  position: relative;
+  border: 1.5px solid rgba(245, 197, 66, 0.45);
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(22, 9, 44, 0.92), rgba(11, 4, 27, 0.95));
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.55),
+    inset 0 0 26px rgba(120, 50, 220, 0.14),
+    0 10px 32px rgba(0, 0, 0, 0.45);
+}
+
+.duel-frame::before,
+.duel-frame::after {
+  content: "";
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  border: 2px solid #f5c542;
+  pointer-events: none;
+}
+
+.duel-frame::before {
+  top: -2px;
+  left: -2px;
+  border-right: none;
+  border-bottom: none;
+  border-top-left-radius: 12px;
+}
+
+.duel-frame::after {
+  bottom: -2px;
+  right: -2px;
+  border-left: none;
+  border-top: none;
+  border-bottom-right-radius: 12px;
 }
