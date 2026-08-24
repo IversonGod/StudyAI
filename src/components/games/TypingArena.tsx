@@ -450,7 +450,7 @@ export default function TypingArena({ initialLanguage, initialMode }: TypingAren
         e.y += e.vy * dt * 60;
 
         // Enemy reached the ship
-        if (e.y > g.shipY - 10) {
+        if (e.y > g.shipY + 12) {
           e.alive = false; g.combo = 0; g.multiplier = 1;
           g.shakeTimer = 0.2; g.shakeIntensity = 4;
 
@@ -604,20 +604,89 @@ export default function TypingArena({ initialLanguage, initialMode }: TypingAren
 
     // ─── Ship ────────────────────────────────────────
     const sx = g.shipX; const sy = g.shipY;
-    const fl = Math.sin(timestamp / 600) * 1;
+    const fl = Math.sin(timestamp / 600) * 1.5;
 
-    const eg = ctx.createRadialGradient(sx, sy + 11, 0.8, sx, sy + 11, 11);
-    eg.addColorStop(0, "rgba(0,200,255,0.2)"); eg.addColorStop(1, "rgba(0,200,255,0)");
-    ctx.fillStyle = eg; ctx.beginPath(); ctx.arc(sx, sy + 11, 11, 0, Math.PI * 2); ctx.fill();
+    // Engine glow
+    const eg = ctx.createRadialGradient(sx, sy + 18, 1, sx, sy + 18, 16);
+    eg.addColorStop(0, "rgba(0,200,255,0.25)"); eg.addColorStop(1, "rgba(0,200,255,0)");
+    ctx.fillStyle = eg; ctx.beginPath(); ctx.arc(sx, sy + 18, 16, 0, Math.PI * 2); ctx.fill();
 
-    ctx.strokeStyle = "#7788aa"; ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(sx - 12, sy + 11 + fl); ctx.lineTo(sx, sy - 14 + fl); ctx.lineTo(sx + 12, sy + 11 + fl);
-    ctx.moveTo(sx, sy - 14 + fl); ctx.lineTo(sx, sy + 14 + fl);
-    ctx.stroke();
+    // Flames (pixel art style)
+    const drawPixelRect = (px: number, py: number, w: number, h: number, color: string) => {
+      ctx.fillStyle = color;
+      ctx.fillRect(Math.round(sx + px), Math.round(sy + py + fl), w, h);
+    };
+    // Center flame
+    drawPixelRect(-2, 14, 4, 6, "#ffaa00");
+    drawPixelRect(-1, 18, 2, 4, "#ffcc44");
+    // Left flame
+    drawPixelRect(-8, 15, 3, 4, "#ff8800");
+    drawPixelRect(-7, 18, 2, 3, "#ffaa00");
+    // Right flame
+    drawPixelRect(5, 15, 3, 4, "#ff8800");
+    drawPixelRect(5, 18, 2, 3, "#ffaa00");
 
-    ctx.fillStyle = "rgba(0,255,255,0.4)";
-    ctx.beginPath(); ctx.arc(sx, sy - 14 + fl, 1.5, 0, Math.PI * 2); ctx.fill();
+    // Main body (gray center column)
+    drawPixelRect(-3, -14, 6, 2, "#7788aa");
+    drawPixelRect(-4, -12, 8, 4, "#8899aa");
+    drawPixelRect(-4, -8, 8, 4, "#8899aa");
+    drawPixelRect(-4, -4, 8, 4, "#8899aa");
+    drawPixelRect(-4, 0, 8, 4, "#8899aa");
+    drawPixelRect(-3, 4, 6, 4, "#8899aa");
+    drawPixelRect(-3, 8, 6, 6, "#7788aa");
+
+    // Main window (large blue square)
+    drawPixelRect(-2, -10, 4, 4, "#00ccff");
+    drawPixelRect(-1, -9, 2, 2, "#00eeff");
+
+    // Dark window border
+    drawPixelRect(-3, -11, 6, 1, "#1a1a40");
+    drawPixelRect(-3, -6, 6, 1, "#1a1a40");
+    drawPixelRect(-3, -10, 1, 4, "#1a1a40");
+    drawPixelRect(2, -10, 1, 4, "#1a1a40");
+
+    // Side pods (left)
+    drawPixelRect(-10, -8, 6, 2, "#ccddcc");
+    drawPixelRect(-10, -6, 6, 6, "#dddedd");
+    drawPixelRect(-10, 0, 6, 6, "#dddedd");
+    drawPixelRect(-10, 6, 6, 2, "#ccddcc");
+    // Left pod cross window
+    drawPixelRect(-9, -4, 4, 1, "#00ccff");
+    drawPixelRect(-8, -5, 2, 3, "#00ccff");
+    drawPixelRect(-9, 0, 4, 1, "#00ccff");
+    drawPixelRect(-8, -1, 2, 3, "#00ccff");
+    // Left pod dark border
+    drawPixelRect(-11, -8, 1, 16, "#1a1a40");
+    drawPixelRect(-10, -8, 1, 2, "#1a1a40");
+    drawPixelRect(-4, -8, 1, 2, "#1a1a40");
+    drawPixelRect(-4, 6, 1, 2, "#1a1a40");
+    drawPixelRect(-10, 6, 1, 2, "#1a1a40");
+
+    // Side pods (right)
+    drawPixelRect(4, -8, 6, 2, "#ccddcc");
+    drawPixelRect(4, -6, 6, 6, "#dddedd");
+    drawPixelRect(4, 0, 6, 6, "#dddedd");
+    drawPixelRect(4, 6, 6, 2, "#ccddcc");
+    // Right pod cross window
+    drawPixelRect(5, -4, 4, 1, "#00ccff");
+    drawPixelRect(6, -5, 2, 3, "#00ccff");
+    drawPixelRect(5, 0, 4, 1, "#00ccff");
+    drawPixelRect(6, -1, 2, 3, "#00ccff");
+    // Right pod dark border
+    drawPixelRect(10, -8, 1, 16, "#1a1a40");
+    drawPixelRect(4, -8, 1, 2, "#1a1a40");
+    drawPixelRect(9, -8, 1, 2, "#1a1a40");
+    drawPixelRect(9, 6, 1, 2, "#1a1a40");
+    drawPixelRect(4, 6, 1, 2, "#1a1a40");
+
+    // Top antennas (dark blue)
+    drawPixelRect(-6, -18, 2, 6, "#2a1a4a");
+    drawPixelRect(4, -18, 2, 6, "#2a1a4a");
+    drawPixelRect(-5, -12, 4, 2, "#2a1a4a");
+    drawPixelRect(1, -12, 4, 2, "#2a1a4a");
+
+    // Top point
+    drawPixelRect(-1, -16, 2, 4, "#7788aa");
 
     // ─── Typed text preview ──────────────────────────
     if (g.currentInput.length > 0) {

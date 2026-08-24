@@ -32,14 +32,6 @@ interface ReviewRoom {
   description: string;
   language: string;
   code_content: string;
-  ai_analysis: {
-    score: number;
-    correctness: string;
-    issues: Array<{ line: number; description: string; severity: string }>;
-    suggestions: Array<{ description: string; improved_code: string }>;
-    bestPractices: string[];
-    readability: string;
-  } | null;
   status: "open" | "closed";
   visibility: "invite_only" | "public";
   member_count: number;
@@ -434,20 +426,6 @@ export default function CodeReviewPage() {
                 {room.description || "No description"}
               </p>
 
-              {room.ai_analysis && (
-                <div className="flex items-center gap-2 mb-3">
-                  <div className={`px-2 py-0.5 rounded-md text-[10px] font-medium ${
-                    room.ai_analysis.score >= 7
-                      ? "bg-emerald-500/15 text-emerald-400"
-                      : room.ai_analysis.score >= 4
-                      ? "bg-amber-500/15 text-amber-400"
-                      : "bg-red-500/15 text-red-400"
-                  }`}>
-                    AI Score: {room.ai_analysis.score}/10
-                  </div>
-                </div>
-              )}
-
               <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between text-[11px] text-white/30">
                 <div className="flex items-center gap-3">
                   <span className="flex items-center gap-1">
@@ -583,7 +561,7 @@ export default function CodeReviewPage() {
               className="w-full px-4 py-3 rounded-xl bg-white/[0.06] border border-white/[0.08] text-sm text-white placeholder:text-white/30 font-mono focus:outline-none focus:ring-2 focus:ring-purple-500/30 resize-none transition-all"
             />
             <p className="text-[11px] text-white/30 mt-1.5">
-              AI will analyze your code and provide initial feedback
+              Share your code for peer feedback
             </p>
           </div>
 

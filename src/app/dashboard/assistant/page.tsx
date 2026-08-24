@@ -2,14 +2,14 @@
 
 import { useState, useEffect, useRef, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
-import { Send, Paperclip, Mic, Sparkles, Layers, Lightbulb, Trash2, X, FileText } from "lucide-react";
+import { Send, Paperclip, Mic, Sparkles, Layers, Lightbulb, Trash2, X, FileText, ChevronDown } from "lucide-react";
 import { generateChatResponse } from "@/lib/gemini";
 import { useAuth } from "@/components/AuthProvider";
+import { MarkdownMessage } from "@/components/MarkdownMessage";
 
 const quickActions = [
   { icon: Sparkles, label: "Generate Summary", color: "text-purple-400" },
   { icon: Layers, label: "Create Flashcards", color: "text-cyan-400" },
-  { icon: Lightbulb, label: "Explain Topic", color: "text-amber-400" },
 ];
 
 const initialMessage = {
@@ -49,8 +49,10 @@ function AssistantContent() {
   const [isTyping, setIsTyping] = useState(false);
   const [attachedFile, setAttachedFile] = useState<{ name: string; content: string } | null>(null);
   const [fileError, setFileError] = useState("");
+  const [selectedModel, setSelectedModel] = useState("deepseek-chat");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const promptSentRef = useRef(false);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // Load from localStorage on mount
   useEffect(() => {
@@ -64,6 +66,11 @@ function AssistantContent() {
       saveMessages(messages);
     }
   }, [messages, loaded]);
+
+  // Auto-scroll to bottom on new messages or typing indicator
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, isTyping]);
 
   // Handle prompt from URL (e.g. summarize redirect)
   useEffect(() => {
@@ -81,7 +88,7 @@ function AssistantContent() {
 
       const chatHistory = [{ role: "user" as const, content: prompt }];
 
-      generateChatResponse(chatHistory, user?.id, user?.email)
+      generateChatResponse(chatHistory, user?.id, user?.email, undefined, selectedModel)
         .then((response) => {
           const aiMsg = { id: (Date.now() + 1).toString(), role: "ai" as const, content: response };
           setMessages((prev) => [...prev, aiMsg]);
@@ -95,7 +102,7 @@ function AssistantContent() {
 
       window.history.replaceState({}, "", "/dashboard/assistant");
     }
-  }, [searchParams, user, loaded]);
+  }, [searchParams, user, loaded, selectedModel]);
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -148,7 +155,7 @@ function AssistantContent() {
         role: m.role === "user" ? "user" : "model",
         content: m.content,
       }));
-      const response = await generateChatResponse(chatHistory, user?.id, user?.email);
+      const response = await generateChatResponse(chatHistory, user?.id, user?.email, undefined, selectedModel);
       const aiMsg = { id: (Date.now() + 1).toString(), role: "ai" as const, content: response };
       setMessages((prev) => [...prev, aiMsg]);
     } catch (err) {
@@ -191,12 +198,27 @@ function AssistantContent() {
             </p>
           </div>
         </div>
-        <button
-          onClick={handleClearChat}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/[0.06] text-xs text-white/40 hover:text-red-400 hover:bg-red-500/10 transition-all"
-        >
-          <Trash2 className="w-3 h-3" /> Clear Chat
-        </button>
+        <div className="flex items-center gap-2">
+          {/* Model Selector */}
+          <div className="relative">
+            <select
+              value={selectedModel}
+              onChange={(e) => setSelectedModel(e.target.value)}
+              className="h-8 pl-3 pr-7 rounded-lg bg-white/[0.04] border border-white/[0.06] text-xs text-white/60 focus:outline-none focus:ring-2 focus:ring-purple-500/30 appearance-none cursor-pointer hover:text-white/80 hover:bg-white/[0.06] transition-all"
+            >
+              <option value="deepseek-chat">Chat (V3)</option>
+              <option value="deepseek-v4-flash">V4 Flash</option>
+              <option value="deepseek-v4-pro">V4 Pro</option>
+            </select>
+            <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-3 h-3 text-white/30 pointer-events-none" />
+          </div>
+          <button
+            onClick={handleClearChat}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/[0.06] text-xs text-white/40 hover:text-red-400 hover:bg-red-500/10 transition-all"
+          >
+            <Trash2 className="w-3 h-3" /> Clear Chat
+          </button>
+        </div>
       </div>
 
       {/* Messages */}
@@ -210,7 +232,10 @@ function AssistantContent() {
                   : "bg-white/[0.06] border border-white/[0.08] text-white/80 rounded-bl-md"
               }`}
             >
-              <div className="whitespace-pre-wrap">{msg.content}</div>
+              <MarkdownMessage
+                content={msg.content}
+                variant={msg.role === "user" ? "user" : "ai"}
+              />
             </div>
           </div>
         ))}
@@ -225,6 +250,7 @@ function AssistantContent() {
             </div>
           </div>
         )}
+        <div ref={messagesEndRef} />
       </div>
 
       {/* Quick Actions */}

@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import Groq from "groq-sdk";
 
-const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
+const DEEPSEEK_API_URL = "https://api.deepseek.com/chat/completions";
+const VALID_MODELS = ["deepseek-chat", "deepseek-v4-flash", "deepseek-v4-pro"] as const;
+type DeepSeekModel = (typeof VALID_MODELS)[number];
 
 export async function POST(req: NextRequest) {
   try {
-    const { message, userName, notesSummary, history } = await req.json();
+    const { message, userName, notesSummary, history, model } = await req.json();
 
     if (!message) {
       return NextResponse.json({ error: "Message is required" }, { status: 400 });
@@ -45,14 +46,37 @@ Guidelines:
 
     messages.push({ role: "user", content: message });
 
-    const completion = await groq.chat.completions.create({
-      messages,
-      model: "llama-3.3-70b-versatile",
-      temperature: 0.7,
-      max_tokens: 2048,
+    const apiKey = process.env.DEEPSEEK_API_KEY;
+    if (!apiKey) {
+      return NextResponse.json({ error: "DEEPSEEK_API_KEY is not configured" }, { status: 500 });
+    }
+
+    const selectedModel: DeepSeekModel = VALID_MODELS.includes(model) ? model : "deepseek-chat";
+
+    const completion = await fetch(DEEPSEEK_API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        model: selectedModel,
+        messages,
+        temperature: 0.7,
+        max_tokens: 2048,
+      }),
     });
 
-    const response = completion.choices[0]?.message?.content || "No response generated.";
+    if (!completion.ok) {
+      const errText = await completion.text();
+      return NextResponse.json(
+        { error: `DeepSeek API error (${completion.status}): ${errText}` },
+        { status: 502 }
+      );
+    }
+
+    const data = await completion.json();
+    const response = data.choices?.[0]?.message?.content || "No response generated.";
 
     return NextResponse.json({ response });
   } catch (error: unknown) {

@@ -2,7 +2,8 @@ export async function generateChatResponse(
   messages: { role: string; content: string }[],
   userId?: string,
   userName?: string,
-  notesSummary?: string
+  notesSummary?: string,
+  model?: string
 ) {
   const res = await fetch("/api/ai", {
     method: "POST",
@@ -13,6 +14,7 @@ export async function generateChatResponse(
       userName,
       notesSummary,
       history: messages.slice(0, -1),
+      model,
     }),
   });
 

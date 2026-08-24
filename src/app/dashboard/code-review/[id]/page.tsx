@@ -14,9 +14,6 @@ import {
   Send,
   Loader2,
   Check,
-  AlertTriangle,
-  Lightbulb,
-  BookOpen,
   Copy,
   CheckCircle,
   UserPlus,
@@ -30,14 +27,6 @@ interface ReviewRoom {
   description: string;
   language: string;
   code_content: string;
-  ai_analysis: {
-    score: number;
-    correctness: string;
-    issues: Array<{ line: number; description: string; severity: string }>;
-    suggestions: Array<{ description: string; improved_code: string }>;
-    bestPractices: string[];
-    readability: string;
-  } | null;
   status: "open" | "closed";
   visibility: "invite_only" | "public";
   created_at: string;
@@ -317,23 +306,6 @@ export default function RoomDetailPage() {
     }
   };
 
-  const getSeverityColor = (severity: string) => {
-    switch (severity) {
-      case "error":
-        return "bg-red-500/15 text-red-400 border-red-500/30";
-      case "warning":
-        return "bg-amber-500/15 text-amber-400 border-amber-500/30";
-      default:
-        return "bg-blue-500/15 text-blue-400 border-blue-500/30";
-    }
-  };
-
-  const getScoreColor = (score: number) => {
-    if (score >= 7) return "text-emerald-400";
-    if (score >= 4) return "text-amber-400";
-    return "text-red-400";
-  };
-
   if (loading) {
     return (
       <div className="flex items-center justify-center h-[calc(100vh-4rem)]">
@@ -467,78 +439,6 @@ export default function RoomDetailPage() {
                   </pre>
                 </div>
               </div>
-
-              {room.ai_analysis && (
-                <div className="space-y-4">
-                  <div className="bg-white/[0.03] border border-white/[0.06] rounded-xl p-5">
-                    <div className="flex items-center justify-between mb-3">
-                      <h3 className="text-sm font-semibold text-white flex items-center gap-2">
-                        <Code className="w-4 h-4 text-purple-400" /> AI Code Analysis
-                      </h3>
-                      <span className={`text-2xl font-bold ${getScoreColor(room.ai_analysis.score)}`}>
-                        {room.ai_analysis.score}/10
-                      </span>
-                    </div>
-                    <p className="text-sm text-white/60">{room.ai_analysis.correctness}</p>
-                  </div>
-
-                  {room.ai_analysis.issues.length > 0 && (
-                    <div className="bg-white/[0.03] border border-white/[0.06] rounded-xl p-5">
-                      <h3 className="text-sm font-semibold text-white flex items-center gap-2 mb-3">
-                        <AlertTriangle className="w-4 h-4 text-amber-400" /> Issues Found
-                      </h3>
-                      <div className="space-y-2">
-                        {room.ai_analysis.issues.map((issue, i) => (
-                          <div key={i} className={`p-3 rounded-lg border ${getSeverityColor(issue.severity)}`}>
-                            <span className="text-xs font-medium">Line {issue.line}</span>
-                            <p className="text-sm mt-1">{issue.description}</p>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {room.ai_analysis.suggestions.length > 0 && (
-                    <div className="bg-white/[0.03] border border-white/[0.06] rounded-xl p-5">
-                      <h3 className="text-sm font-semibold text-white flex items-center gap-2 mb-3">
-                        <Lightbulb className="w-4 h-4 text-blue-400" /> Suggestions
-                      </h3>
-                      <div className="space-y-3">
-                        {room.ai_analysis.suggestions.map((suggestion, i) => (
-                          <div key={i} className="p-3 rounded-lg bg-blue-500/5 border border-blue-500/10">
-                            <p className="text-sm text-white/70">{suggestion.description}</p>
-                            {suggestion.improved_code && (
-                              <pre className="mt-2 p-3 rounded bg-black/30 text-xs text-white/60 overflow-x-auto">{suggestion.improved_code}</pre>
-                            )}
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {room.ai_analysis.bestPractices.length > 0 && (
-                    <div className="bg-white/[0.03] border border-white/[0.06] rounded-xl p-5">
-                      <h3 className="text-sm font-semibold text-white flex items-center gap-2 mb-3">
-                        <BookOpen className="w-4 h-4 text-emerald-400" /> Best Practices
-                      </h3>
-                      <ul className="space-y-2">
-                        {room.ai_analysis.bestPractices.map((practice, i) => (
-                          <li key={i} className="flex items-start gap-2 text-sm text-white/60">
-                            <Check className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" /> {practice}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-
-                  <div className="bg-white/[0.03] border border-white/[0.06] rounded-xl p-5">
-                    <h3 className="text-sm font-semibold text-white flex items-center gap-2 mb-2">
-                      <BookOpen className="w-4 h-4 text-purple-400" /> Readability
-                    </h3>
-                    <p className="text-sm text-white/60">{room.ai_analysis.readability}</p>
-                  </div>
-                </div>
-              )}
             </div>
           )}
 
@@ -564,27 +464,14 @@ export default function RoomDetailPage() {
                             {review.user_profiles?.first_name?.[0]}{review.user_profiles?.last_name?.[0]}
                           </div>
                           <div>
-                            {(() => {
-                              const isAiReview = review.comment?.startsWith("🤖");
-                              return (
-                                <>
-                                  <p className="text-sm font-medium text-white">
-                                    {isAiReview ? "AI Code Review" : `${review.user_profiles?.first_name} ${review.user_profiles?.last_name}`}
-                                  </p>
-                                  <div className="flex items-center gap-2 mt-0.5">
-                                    {isAiReview ? (
-                                      <span className="px-1.5 py-0.5 rounded bg-purple-500/15 text-purple-400 text-[10px] font-medium">AI</span>
-                                    ) : (
-                                      <div className="flex items-center gap-0.5">
-                                        {[1, 2, 3, 4, 5].map((star) => (
-                                          <Star key={star} className={`w-3.5 h-3.5 ${star <= review.rating ? "fill-amber-400 text-amber-400" : "text-white/20"}`} />
-                                        ))}
-                                      </div>
-                                    )}
-                                  </div>
-                                </>
-                              );
-                            })()}
+                            <p className="text-sm font-medium text-white">
+                              {review.user_profiles?.first_name} {review.user_profiles?.last_name}
+                            </p>
+                            <div className="flex items-center gap-0.5 mt-0.5">
+                              {[1, 2, 3, 4, 5].map((star) => (
+                                <Star key={star} className={`w-3.5 h-3.5 ${star <= review.rating ? "fill-amber-400 text-amber-400" : "text-white/20"}`} />
+                              ))}
+                            </div>
                           </div>
                         </div>
                         <span className="text-xs text-white/30 shrink-0">{new Date(review.created_at).toLocaleDateString()}</span>

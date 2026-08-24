@@ -1,56 +1,8 @@
 import { createClient } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
-import Groq from "groq-sdk";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
-const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
-
-interface AIAnalysis {
-  score: number;
-  correctness: string;
-  issues: { line: number; description: string; severity: string }[];
-  suggestions: { description: string; improved_code: string | null }[];
-  bestPractices: string[];
-  readability: string;
-}
-
-async function analyzeCode(code: string, language: string): Promise<AIAnalysis | null> {
-  try {
-    const completion = await groq.chat.completions.create({
-      messages: [
-        {
-          role: "system",
-          content: `You are a code review assistant for IT students. Analyze the submitted ${language} code and provide feedback. Return ONLY valid JSON with this exact structure:
-{
-  "score": number (1-10),
-  "correctness": "string assessment",
-  "issues": [{"line": number, "description": "string", "severity": "error|warning|info"}],
-  "suggestions": [{"description": "string", "improved_code": "string or null"}],
-  "bestPractices": ["string"],
-  "readability": "string assessment"
-}`,
-        },
-        {
-          role: "user",
-          content: `Review this ${language} code:\n\n${code}`,
-        },
-      ],
-      model: "llama-3.3-70b-versatile",
-      temperature: 0.3,
-      max_tokens: 2048,
-    });
-
-    const response = completion.choices[0]?.message?.content || "";
-    const jsonMatch = response.match(/\{[\s\S]*\}/);
-    if (jsonMatch) {
-      return JSON.parse(jsonMatch[0]) as AIAnalysis;
-    }
-    return null;
-  } catch {
-    return null;
-  }
-}
 
 export async function GET(req: NextRequest) {
   try {
@@ -128,8 +80,6 @@ export async function POST(req: NextRequest) {
 
     const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
-    const ai_analysis = await analyzeCode(code_content, language);
-
     const { data: room, error: roomError } = await supabase
       .from("review_rooms")
       .insert({
@@ -138,7 +88,6 @@ export async function POST(req: NextRequest) {
         description: description || "",
         language,
         code_content,
-        ai_analysis,
         visibility: visibility || "invite_only",
         status: "open",
       })
@@ -154,34 +103,6 @@ export async function POST(req: NextRequest) {
       user_id: host_id,
       role: "host",
     });
-
-    if (ai_analysis) {
-      const aiRating = Math.max(1, Math.min(5, Math.round(ai_analysis.score / 2)));
-      const issuesText = (ai_analysis.issues || [])
-        .map((i: { line: number; description: string; severity: string }) =>
-          `[${i.severity.toUpperCase()}] Line ${i.line}: ${i.description}`
-        )
-        .join("\n");
-      const suggestionsText = (ai_analysis.suggestions || [])
-        .map((s: { description: string; improved_code: string | null }) =>
-          s.improved_code ? `${s.description}\n\nSuggested code:\n${s.improved_code}` : s.description
-        )
-        .join("\n\n");
-
-      let aiComment = `🤖 AI Code Review\n\nScore: ${ai_analysis.score}/10\n\n`;
-      aiComment += `Correctness: ${ai_analysis.correctness}\n\n`;
-      if (issuesText) aiComment += `Issues Found:\n${issuesText}\n\n`;
-      if (suggestionsText) aiComment += `Suggestions:\n${suggestionsText}\n\n`;
-      aiComment += `Readability: ${ai_analysis.readability}\n\n`;
-      aiComment += `Best Practices:\n${(ai_analysis.bestPractices || []).map((b: string) => `• ${b}`).join("\n")}`;
-
-      await supabase.from("room_reviews").insert({
-        room_id: room.id,
-        reviewer_id: host_id,
-        rating: aiRating,
-        comment: aiComment,
-      });
-    }
 
     const { data: profile } = await supabase
       .from("user_profiles")
