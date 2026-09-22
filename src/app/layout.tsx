@@ -26,7 +26,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
-      <body className={`${inter.variable} ${hankenGrotesk.variable} min-h-screen bg-[#0F172A] text-[#E2E8F0] antialiased font-sans`}>
+      <body className={`${inter.variable} ${hankenGrotesk.variable} min-h-screen bg-[#0B0C16] text-[#E2E8F0] antialiased font-sans`}>
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
           <AuthProvider>
             {children}

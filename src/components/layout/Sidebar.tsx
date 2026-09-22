@@ -49,7 +49,7 @@ export function Sidebar() {
   return (
     <aside
       className={cn(
-        "hidden lg:flex flex-col h-screen sticky top-0 bg-[#0F172A] border-r border-[#475569]/30 transition-all duration-300 z-40",
+        "hidden lg:flex flex-col h-screen sticky top-0 bg-[#0B0C16] border-r border-[#475569]/30 transition-all duration-300 z-40",
         collapsed ? "w-[68px]" : "w-[240px]"
       )}
     >
@@ -127,7 +127,7 @@ export function Sidebar() {
 
       <button
         onClick={() => setCollapsed(!collapsed)}
-        className="absolute -right-3 top-20 w-6 h-6 rounded-full bg-[#0F172A] border border-[#475569] flex items-center justify-center text-[#64748B] hover:text-[#E2E8F0] hover:bg-[#1E293B] transition-all"
+        className="absolute -right-3 top-20 w-6 h-6 rounded-full bg-[#0B0C16] border border-[#475569] flex items-center justify-center text-[#64748B] hover:text-[#E2E8F0] hover:bg-[#1E293B] transition-all"
       >
         {collapsed ? <ChevronRight className="w-3 h-3" /> : <ChevronLeft className="w-3 h-3" />}
       </button>

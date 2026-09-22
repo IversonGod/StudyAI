@@ -41,7 +41,7 @@ export function TopNav() {
 
   return (
     <>
-      <header className="sticky top-0 z-30 h-16 flex items-center justify-between px-4 lg:px-6 border-b border-[#475569]/30 bg-[#0F172A]/80 backdrop-blur-xl">
+      <header className="sticky top-0 z-30 h-16 flex items-center justify-between px-4 lg:px-6 border-b border-[#475569]/30 bg-[#0B0C16]/80 backdrop-blur-xl">
         <div className="flex items-center gap-3 flex-1">
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -84,7 +84,7 @@ export function TopNav() {
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="absolute inset-0 bg-black/60" onClick={() => setMobileMenuOpen(false)} />
-          <div className="absolute left-0 top-0 bottom-0 w-72 bg-[#0F172A] border-r border-[#475569]/30 p-4 overflow-y-auto">
+          <div className="absolute left-0 top-0 bottom-0 w-72 bg-[#0B0C16] border-r border-[#475569]/30 p-4 overflow-y-auto">
             <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[#475569]/30">
               <div className="w-9 h-9 rounded-xl bg-[#0047BB] flex items-center justify-center">
                 <Bot className="w-5 h-5 text-white" />

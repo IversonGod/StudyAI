@@ -1,12 +1,12 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-background: #0F172A;
+  --color-background: #0B0C16;
   --color-foreground: #E2E8F0;
   --color-primary: #0047BB;
   --color-secondary: #64748B;
   --color-tertiary: #E2E8F0;
-  --color-neutral: #0F172A;
+  --color-neutral: #0B0C16;
   --color-surface: #1E293B;
   --color-surface-light: #334155;
   --color-border: #475569;
@@ -15,7 +15,7 @@
 }
 
 :root {
-  --background: #0F172A;
+  --background: #0B0C16;
   --foreground: #E2E8F0;
 }
 

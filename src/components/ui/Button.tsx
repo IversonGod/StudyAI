@@ -18,7 +18,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
               variant === "primary",
             "bg-[#64748B] text-white hover:bg-[#475569] focus:ring-[#64748B]":
               variant === "secondary",
-            "bg-[#0F172A] text-[#E2E8F0] border border-[#475569] hover:bg-[#1E293B] focus:ring-[#64748B]":
+            "bg-[#0B0C16] text-[#E2E8F0] border border-[#475569] hover:bg-[#1E293B] focus:ring-[#64748B]":
               variant === "inverted",
             "bg-transparent text-[#0047BB] border border-[#0047BB] hover:bg-[#0047BB] hover:text-white focus:ring-[#0047BB]":
               variant === "outlined",

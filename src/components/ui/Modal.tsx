@@ -29,7 +29,7 @@ export function Modal({ isOpen, onClose, title, children, className }: ModalProp
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
       <div
         className={cn(
-          "relative w-full max-w-lg bg-[#0F172A] border border-[#475569]/30 rounded-2xl shadow-2xl p-6 animate-in fade-in zoom-in-95 duration-200",
+          "relative w-full max-w-lg bg-[#0B0C16] border border-[#475569]/30 rounded-2xl shadow-2xl p-6 animate-in fade-in zoom-in-95 duration-200",
           className
         )}
       >

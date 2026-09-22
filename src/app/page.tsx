@@ -48,9 +48,9 @@ export default function LandingPage() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-[#0F172A] text-[#E2E8F0]">
+    <div className="min-h-screen bg-[#0B0C16] text-[#E2E8F0]">
       {/* Navigation */}
-      <nav className="sticky top-0 z-50 border-b border-[#475569]/30 bg-[#0F172A]/80 backdrop-blur-xl">
+      <nav className="sticky top-0 z-50 border-b border-[#475569]/30 bg-[#0B0C16]/80 backdrop-blur-xl">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <div className="flex items-center gap-2">
@@ -85,7 +85,7 @@ export default function LandingPage() {
           </div>
         </div>
         {mobileMenuOpen && (
-          <div className="md:hidden border-t border-[#475569]/30 bg-[#0F172A] p-4 space-y-3">
+          <div className="md:hidden border-t border-[#475569]/30 bg-[#0B0C16] p-4 space-y-3">
             <a href="#features" className="block text-sm text-[#64748B] hover:text-[#E2E8F0]">Features</a>
             <a href="#games" className="block text-sm text-[#64748B] hover:text-[#E2E8F0]">Games</a>
             <a href="#testimonials" className="block text-sm text-[#64748B] hover:text-[#E2E8F0]">Testimonials</a>
