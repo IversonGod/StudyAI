@@ -1,13 +1,13 @@
 "use client";
 
 import { Search, Bell, Menu, X, Bot } from "lucide-react";
-import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { Avatar } from "@/components/ui/Avatar";
 import { useAuth } from "@/components/AuthProvider";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
+import { CritiQuestLogo } from "@/components/ui/CritiQuestLogo";
 import {
   LayoutDashboard,
   FileText,
@@ -22,12 +22,10 @@ import {
 
 const mobileNavItems = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/dashboard/assistant", label: "AI Assistant", icon: Bot },
+  { href: "/dashboard/assistant", label: "Bitto AI", icon: Bot },
   { href: "/dashboard/notes", label: "Notes", icon: FileText },
-  { href: "/dashboard/flashcards", label: "Flashcards", icon: Layers },
   { href: "/dashboard/planner", label: "Planner", icon: Calendar },
   { href: "/dashboard/games", label: "Games", icon: Gamepad2 },
-  { href: "/dashboard/code-review", label: "Code Review", icon: Code },
   { href: "/dashboard/leaderboard", label: "Leaderboard", icon: Trophy },
   { href: "/dashboard/achievements", label: "Badges", icon: Award },
   { href: "/dashboard/profile", label: "Profile", icon: User },
@@ -50,10 +48,8 @@ export function TopNav() {
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
           <div className="lg:hidden flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-[#0047BB] flex items-center justify-center">
-              <Bot className="w-3.5 h-3.5 text-white" />
-            </div>
-            <span className="text-sm font-bold text-[#E2E8F0]">StudyAI</span>
+            <CritiQuestLogo size="sm" showText={false} />
+            <span className="text-sm font-bold text-[#E2E8F0]">CritiQuest</span>
           </div>
           <div className="hidden md:flex items-center flex-1 max-w-md">
             <div className="relative w-full">
@@ -70,7 +66,6 @@ export function TopNav() {
           <button className="md:hidden p-2 rounded-xl hover:bg-[#1E293B] text-[#64748B]">
             <Search className="w-5 h-5" />
           </button>
-          <ThemeToggle />
           <button className="relative p-2 rounded-xl hover:bg-[#1E293B] text-[#64748B]">
             <Bell className="w-5 h-5" />
             <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full" />
@@ -90,7 +85,7 @@ export function TopNav() {
                 <Bot className="w-5 h-5 text-white" />
               </div>
               <div>
-                <h1 className="text-sm font-bold text-[#E2E8F0]">StudyAI</h1>
+                <h1 className="text-sm font-bold text-[#E2E8F0]">CritiQuest</h1>
                 <p className="text-[10px] text-[#64748B]">Wesleyan University</p>
               </div>
             </div>

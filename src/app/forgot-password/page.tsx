@@ -42,11 +42,13 @@ export default function ForgotPasswordPage() {
 
       <div className="relative w-full max-w-md">
         <div className="text-center mb-8">
-          <Link href="/" className="inline-flex items-center gap-2 mb-8">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
-              <Bot className="w-5 h-5 text-white" />
+          <Link href="/" className="inline-flex items-center gap-3 mb-8 group">
+            <div className="relative flex items-center justify-center font-mono font-black text-2xl tracking-tighter">
+              <span className="text-purple-500 font-bold mr-0.5">[{'{'}</span>
+              <span className="bg-gradient-to-r from-pink-400 to-rose-400 bg-clip-text text-transparent">Q</span>
+              <span className="text-pink-500 font-bold ml-0.5">{'}'}]</span>
             </div>
-            <span className="text-xl font-bold text-white">StudyAI</span>
+            <span className="text-xl font-extrabold text-white tracking-wider uppercase">CritiQuest</span>
           </Link>
         </div>
 

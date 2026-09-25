@@ -5,7 +5,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/AuthProvider";
 import { supabase } from "@/lib/supabase";
-import { Bot, Eye, EyeOff, Mail, Lock, User, ArrowRight, AlertCircle, CheckCircle2 } from "lucide-react";
+import { Eye, EyeOff, Mail, Lock, User, AlertCircle, CheckCircle2 } from "lucide-react";
+import { CritiQuestLogo } from "@/components/ui/CritiQuestLogo";
 
 export default function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
@@ -46,7 +47,6 @@ export default function RegisterPage() {
 
     setLoading(true);
 
-    // 1. Create Supabase auth account
     const { data: signUpData, error: signUpError } = await signUp(email, password, {
       first_name: firstName,
       last_name: lastName,
@@ -59,7 +59,6 @@ export default function RegisterPage() {
       return;
     }
 
-    // 2. Save user to the "users" table
     const userId = signUpData?.user?.id;
     if (userId) {
       const { error: usersError } = await supabase.from("users").insert({
@@ -71,7 +70,6 @@ export default function RegisterPage() {
       });
       if (usersError) console.error("Users table error:", usersError.message);
 
-      // 3. Create user profile with zero defaults
       const today = new Date();
       const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
       const { error: profileError } = await supabase.from("user_profiles").insert({
@@ -96,191 +94,176 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen flex bg-[#0a0a14]">
-      {/* Left - Visual */}
-      <div className="hidden lg:flex flex-1 items-center justify-center relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-purple-600/20 to-blue-600/20" />
-        <div className="absolute top-1/3 right-1/4 w-64 h-64 bg-purple-500/20 rounded-full blur-[100px]" />
-        <div className="absolute bottom-1/3 left-1/4 w-64 h-64 bg-blue-500/20 rounded-full blur-[100px]" />
-        <div className="relative text-center px-12">
-          <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-purple-500 to-blue-600 flex items-center justify-center mx-auto mb-6 animate-float">
-            <Bot className="w-10 h-10 text-white" />
-          </div>
-          <h2 className="text-2xl font-bold text-white mb-3">Join StudyAI</h2>
-          <p className="text-sm text-white/40 leading-relaxed max-w-sm">
-            Start your journey with AI-powered learning tools designed specifically for IT students.
-          </p>
+    <div className="min-h-screen bg-[#05040B] flex items-center justify-center p-6 relative overflow-hidden">
+      {/* Background Radial Glows */}
+      <div className="absolute top-1/2 left-1/3 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] bg-purple-900/20 rounded-full blur-[160px] pointer-events-none" />
+      <div className="absolute bottom-10 right-1/4 w-[500px] h-[500px] bg-pink-900/15 rounded-full blur-[140px] pointer-events-none" />
+
+      <div className="max-w-5xl w-full flex flex-col lg:flex-row items-center justify-between gap-12 lg:gap-16 z-10 py-12">
+        {/* Left Side Branding Logo Symbol */}
+        <div className="flex flex-col items-center lg:items-start text-center lg:text-left select-none">
+          <Link href="/">
+            <CritiQuestLogo size="xl" showText={true} />
+          </Link>
         </div>
-      </div>
 
-      {/* Right - Form */}
-      <div className="flex-1 flex items-center justify-center p-6 lg:p-12">
-        <div className="w-full max-w-md">
-          <div className="mb-8">
-            <Link href="/" className="inline-flex items-center gap-2 mb-8">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
-                <Bot className="w-5 h-5 text-white" />
+        {/* Right Side Form Card */}
+        <div className="w-full flex justify-center lg:justify-end">
+          <div className="w-full max-w-md">
+            <div className="bg-[#0E0C1C]/80 border border-white/10 rounded-2xl p-8 sm:p-10 shadow-2xl backdrop-blur-2xl">
+              <div className="text-center mb-8">
+                <h1 className="text-2xl font-bold text-white tracking-tight mb-2">Create Account</h1>
+                <p className="text-xs text-slate-400 leading-relaxed">
+                  Join CritiQuest and elevate your academic learning journey.
+                </p>
               </div>
-              <span className="text-xl font-bold text-white">StudyAI</span>
-            </Link>
-            <h1 className="text-2xl font-bold text-white mb-2">Create your account</h1>
-            <p className="text-sm text-white/40">Start learning smarter today</p>
-          </div>
 
-          {error && (
-            <div className="flex items-center gap-2 p-3 rounded-xl bg-red-500/10 border border-red-500/20 mb-4">
-              <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
-              <p className="text-xs text-red-400">{error}</p>
-            </div>
-          )}
-
-          {success ? (
-            <div className="text-center py-8">
-              <div className="w-14 h-14 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mx-auto mb-4">
-                <CheckCircle2 className="w-7 h-7 text-emerald-400" />
-              </div>
-              <h2 className="text-lg font-bold text-white mb-2">Check your email</h2>
-              <p className="text-sm text-white/40 mb-6">
-                We sent a confirmation link to <span className="text-white/60 font-medium">{email}</span>.
-                Click the link to verify your account before signing in.
-              </p>
-              <Link
-                href="/login"
-                className="inline-flex items-center gap-2 h-10 px-6 text-sm font-medium bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-xl hover:from-blue-700 hover:to-purple-700 transition-all"
-              >
-                Go to Sign In
-              </Link>
-            </div>
-          ) : (
-          <form className="space-y-4" onSubmit={handleSubmit}>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-sm font-medium text-white/70 mb-1.5">First Name</label>
-                <div className="relative">
-                  <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/30" />
-                  <input
-                    type="text"
-                    placeholder="Alex"
-                    value={firstName}
-                    onChange={(e) => setFirstName(e.target.value)}
-                    className="w-full h-11 pl-10 pr-4 rounded-xl bg-white/[0.06] border border-white/[0.1] text-sm text-white placeholder:text-white/30 focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all"
-                  />
+              {error && (
+                <div className="flex items-center gap-2 p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 mb-4">
+                  <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
+                  <p className="text-xs text-rose-400">{error}</p>
                 </div>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-white/70 mb-1.5">Last Name</label>
-                <input
-                  type="text"
-                  placeholder="Rivera"
-                  value={lastName}
-                  onChange={(e) => setLastName(e.target.value)}
-                  className="w-full h-11 px-4 rounded-xl bg-white/[0.06] border border-white/[0.1] text-sm text-white placeholder:text-white/30 focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-white/70 mb-1.5">Email</label>
-              <div className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/30" />
-                <input
-                  type="email"
-                  placeholder="you@wesleyan.edu.ph"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full h-11 pl-10 pr-4 rounded-xl bg-white/[0.06] border border-white/[0.1] text-sm text-white placeholder:text-white/30 focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-white/70 mb-1.5">Password</label>
-              <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/30" />
-                <input
-                  type={showPassword ? "text" : "password"}
-                  placeholder="Create a strong password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full h-11 pl-10 pr-11 rounded-xl bg-white/[0.06] border border-white/[0.1] text-sm text-white placeholder:text-white/30 focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-white/30 hover:text-white/60 transition-colors"
-                >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-white/70 mb-1.5">Confirm Password</label>
-              <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/30" />
-                <input
-                  type={showConfirmPassword ? "text" : "password"}
-                  placeholder="Confirm your password"
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  className={`w-full h-11 pl-10 pr-11 rounded-xl bg-white/[0.06] border text-sm text-white placeholder:text-white/30 focus:outline-none focus:ring-2 transition-all ${
-                    confirmPassword && password !== confirmPassword
-                      ? "border-red-500/50 focus:ring-red-500/50"
-                      : "border-white/[0.1] focus:ring-purple-500/50"
-                  }`}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-white/30 hover:text-white/60 transition-colors"
-                >
-                  {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
-              </div>
-              {confirmPassword && password !== confirmPassword && (
-                <p className="text-xs text-red-400 mt-1">Passwords do not match</p>
               )}
-            </div>
 
-            <div className="flex items-start gap-2">
-              <input
-                type="checkbox"
-                checked={agreed}
-                onChange={(e) => setAgreed(e.target.checked)}
-                className="mt-1 w-4 h-4 rounded border-white/20 bg-white/[0.06] text-purple-500 focus:ring-purple-500/50"
-              />
-              <span className="text-xs text-white/40 leading-relaxed">
-                I agree to the{" "}
-                <a href="#" className="text-purple-400 hover:text-purple-300">Terms of Service</a>
-                {" "}and{" "}
-                <a href="#" className="text-purple-400 hover:text-purple-300">Privacy Policy</a>
-              </span>
-            </div>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full h-11 flex items-center justify-center gap-2 bg-gradient-to-r from-blue-600 to-purple-600 text-white text-sm font-medium rounded-xl hover:from-blue-700 hover:to-purple-700 transition-all shadow-lg shadow-purple-500/25 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {loading ? (
-                <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+              {success ? (
+                <div className="text-center py-6">
+                  <div className="w-14 h-14 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mx-auto mb-4">
+                    <CheckCircle2 className="w-7 h-7 text-emerald-400" />
+                  </div>
+                  <h2 className="text-lg font-bold text-white mb-2">Check your email</h2>
+                  <p className="text-xs text-slate-400 mb-6 leading-relaxed">
+                    We sent a confirmation link to <span className="text-white font-medium">{email}</span>.
+                  </p>
+                  <Link
+                    href="/login"
+                    className="inline-flex items-center justify-center h-11 px-6 text-xs font-bold text-white bg-gradient-to-r from-pink-500 via-purple-600 to-indigo-600 rounded-xl hover:from-pink-400 transition-all shadow-lg shadow-pink-500/25"
+                  >
+                    Go to Sign In
+                  </Link>
+                </div>
               ) : (
-                <>Create Account <ArrowRight className="w-4 h-4" /></>
-              )}
-            </button>
-          </form>
-          )}
+                <form className="space-y-4" onSubmit={handleSubmit}>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
+                        FIRST NAME
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="Alex"
+                        value={firstName}
+                        onChange={(e) => setFirstName(e.target.value)}
+                        className="w-full h-10 px-3.5 rounded-xl bg-[#06040F] border border-white/10 text-xs text-white placeholder:text-slate-600 focus:outline-none focus:border-pink-500/70 transition-all"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
+                        LAST NAME
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="Rivera"
+                        value={lastName}
+                        onChange={(e) => setLastName(e.target.value)}
+                        className="w-full h-10 px-3.5 rounded-xl bg-[#06040F] border border-white/10 text-xs text-white placeholder:text-slate-600 focus:outline-none focus:border-pink-500/70 transition-all"
+                      />
+                    </div>
+                  </div>
 
-          {!success && (
-          <p className="text-center text-xs text-white/40 mt-6">
-            Already have an account?{" "}
-            <Link href="/login" className="text-purple-400 hover:text-purple-300 font-medium transition-colors">
-              Sign in
-            </Link>
-          </p>
-          )}
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
+                      EMAIL ADDRESS
+                    </label>
+                    <div className="relative">
+                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                      <input
+                        type="email"
+                        placeholder="ada@example.com"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        className="w-full h-10 pl-9 pr-4 rounded-xl bg-[#06040F] border border-white/10 text-xs text-white placeholder:text-slate-600 focus:outline-none focus:border-pink-500/70 transition-all"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
+                      PASSWORD
+                    </label>
+                    <div className="relative">
+                      <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                      <input
+                        type={showPassword ? "text" : "password"}
+                        placeholder="••••••••"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        className="w-full h-10 pl-9 pr-10 rounded-xl bg-[#06040F] border border-white/10 text-xs text-white placeholder:text-slate-600 focus:outline-none focus:border-pink-500/70 transition-all"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword(!showPassword)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 transition-colors"
+                      >
+                        {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
+                      CONFIRM PASSWORD
+                    </label>
+                    <div className="relative">
+                      <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                      <input
+                        type={showConfirmPassword ? "text" : "password"}
+                        placeholder="••••••••"
+                        value={confirmPassword}
+                        onChange={(e) => setConfirmPassword(e.target.value)}
+                        className="w-full h-10 pl-9 pr-10 rounded-xl bg-[#06040F] border border-white/10 text-xs text-white placeholder:text-slate-600 focus:outline-none focus:border-pink-500/70 transition-all"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-2 pt-1">
+                    <input
+                      type="checkbox"
+                      checked={agreed}
+                      onChange={(e) => setAgreed(e.target.checked)}
+                      className="mt-0.5 w-3.5 h-3.5 rounded border-white/20 bg-[#06040F] text-pink-500 focus:ring-pink-500/50"
+                    />
+                    <span className="text-[11px] text-slate-400 leading-tight">
+                      I agree to the <a href="#" className="text-pink-400 hover:text-pink-300">Terms of Service</a> & <a href="#" className="text-pink-400 hover:text-pink-300">Privacy Policy</a>
+                    </span>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className="w-full h-11 mt-2 flex items-center justify-center bg-gradient-to-r from-pink-500 via-purple-600 to-indigo-600 hover:from-pink-400 text-white text-xs font-bold rounded-xl transition-all shadow-lg shadow-pink-500/25 active:scale-[0.98] disabled:opacity-50"
+                  >
+                    {loading ? (
+                      <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    ) : (
+                      "Create Account"
+                    )}
+                  </button>
+                </form>
+              )}
+
+              {!success && (
+                <p className="text-center text-xs text-slate-400 mt-6">
+                  Already have an account?{" "}
+                  <Link href="/login" className="text-pink-400 hover:text-pink-300 font-semibold transition-colors">
+                    Sign in
+                  </Link>
+                </p>
+              )}
+            </div>
+          </div>
         </div>
       </div>
     </div>
   );
 }
+

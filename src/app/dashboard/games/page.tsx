@@ -5,16 +5,11 @@ import Link from "next/link";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import {
-  Gamepad2,
-  Code,
-  Bug,
-  Terminal,
-  ArrowRight,
-  RotateCcw,
   Lightbulb,
   Play,
   CheckCircle2,
   ArrowLeft,
+  RotateCcw,
 } from "lucide-react";
 
 // Debugging Challenge
@@ -35,12 +30,16 @@ function DebugChallenge() {
 }`}</pre>
       </div>
       <div className="space-y-2">
-        {hint >= 1 && <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 text-xs text-amber-400">
-          <Lightbulb className="w-3 h-3 inline mr-1" /> Hint 1: Check the loop boundary condition
-        </div>}
-        {hint >= 2 && <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 text-xs text-amber-400">
-          <Lightbulb className="w-3 h-3 inline mr-1" /> Hint 2: The loop should use &lt; not &lt;=
-        </div>}
+        {hint >= 1 && (
+          <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 text-xs text-amber-400">
+            <Lightbulb className="w-3.5 h-3.5 inline mr-1" /> Hint 1: Check the loop boundary condition
+          </div>
+        )}
+        {hint >= 2 && (
+          <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 text-xs text-amber-400">
+            <Lightbulb className="w-3.5 h-3.5 inline mr-1" /> Hint 2: The loop should use &lt; not &lt;=
+          </div>
+        )}
       </div>
       <input
         placeholder="Your answer (e.g., 'i <= arr.length should be i < arr.length')"
@@ -53,136 +52,122 @@ function DebugChallenge() {
         </div>
       )}
       <div className="flex gap-2">
-        {!submitted && <Button variant="secondary" size="sm" onClick={() => setHint(hint + 1)}>
-          <Lightbulb className="w-3.5 h-3.5" /> Hint
-        </Button>}
+        {!submitted && (
+          <Button variant="secondary" size="sm" onClick={() => setHint(hint + 1)}>
+            <Lightbulb className="w-3.5 h-3.5" /> Hint
+          </Button>
+        )}
         {!submitted && <Button size="sm" onClick={() => setSubmitted(true)}>Submit</Button>}
-        {submitted && <Button variant="secondary" size="sm" onClick={() => { setSubmitted(false); setHint(0); }}>
-          <RotateCcw className="w-3.5 h-3.5" /> Try Another
-        </Button>}
+        {submitted && (
+          <Button variant="secondary" size="sm" onClick={() => { setSubmitted(false); setHint(0); }}>
+            <RotateCcw className="w-3.5 h-3.5" /> Try Another
+          </Button>
+        )}
       </div>
     </div>
   );
 }
 
-// SQL Challenge
-function SQLChallenge() {
-  const [query, setQuery] = useState("");
-  const [executed, setExecuted] = useState(false);
-
-  const result = [
-    { id: 1, name: "Alex Rivera", score: 92 },
-    { id: 2, name: "Maria Santos", score: 88 },
-    { id: 3, name: "James Cruz", score: 85 },
-  ];
-
-  return (
-    <div className="space-y-4">
-      <div className="p-3 rounded-lg bg-blue-500/10 border border-blue-500/20 text-xs text-blue-400">
-        Write a query to select all students with score &gt; 85
-      </div>
-      <textarea
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        placeholder="SELECT * FROM students WHERE score > 85;"
-        className="w-full h-24 p-4 rounded-xl bg-[#0d0d1a] border border-white/[0.06] font-mono text-xs text-emerald-400 placeholder:text-white/20 focus:outline-none focus:ring-2 focus:ring-purple-500/30 resize-none"
-      />
-      <Button size="sm" onClick={() => setExecuted(true)}>
-        <Play className="w-3.5 h-3.5" /> Execute
-      </Button>
-      {executed && (
-        <div className="overflow-x-auto">
-          <table className="w-full text-xs">
-            <thead>
-              <tr className="border-b border-white/[0.08]">
-                <th className="text-left p-2 text-white/50">ID</th>
-                <th className="text-left p-2 text-white/50">Name</th>
-                <th className="text-left p-2 text-white/50">Score</th>
-              </tr>
-            </thead>
-            <tbody>
-              {result.map((r) => (
-                <tr key={r.id} className="border-b border-white/[0.04]">
-                  <td className="p-2 text-white/70">{r.id}</td>
-                  <td className="p-2 text-white/70">{r.name}</td>
-                  <td className="p-2 text-emerald-400">{r.score}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <p className="text-xs text-emerald-400 mt-2">+100 XP earned!</p>
-        </div>
-      )}
-    </div>
-  );
-}
-
-const games = [
-  { id: "typing", title: "Typing Challenge", icon: Gamepad2, desc: "Test your coding speed", color: "from-blue-600/20 to-cyan-600/20", iconColor: "text-blue-400" },
-  { id: "quiz", title: "Quiz Battle", icon: Code, desc: "Compete in quiz battles", color: "from-purple-600/20 to-pink-600/20", iconColor: "text-purple-400" },
-  { id: "debug", title: "Debugging Challenge", icon: Bug, desc: "Find bugs in code", color: "from-orange-600/20 to-amber-600/20", iconColor: "text-orange-400" },
-  { id: "sql", title: "SQL Challenge", icon: Terminal, desc: "Write SQL queries", color: "from-emerald-600/20 to-teal-600/20", iconColor: "text-emerald-400" },
+const gameCards = [
+  {
+    id: "typing",
+    title: "Byte Rush",
+    desc: "Test your coding speed with timed typing challenge",
+    image: "/images/byte-rush-card.png",
+    href: "/dashboard/games/menu",
+  },
+  {
+    id: "debug",
+    title: "Bug Buster",
+    desc: "Spot syntax error and logic flows before time runs out",
+    image: "/images/bug-buster-card.png",
+    href: "#",
+  },
+  {
+    id: "quiz",
+    title: "Card Rivals",
+    desc: "Compete in real-time 1v1 quiz battles and climb rankings",
+    image: "/images/card-rivals-card.png",
+    href: "/dashboard/games/quiz",
+  },
 ];
 
 export default function GamesPage() {
   const [activeGame, setActiveGame] = useState<string | null>(null);
 
-  const renderGame = () => {
-    switch (activeGame) {
-      case "debug": return <DebugChallenge />;
-      case "sql": return <SQLChallenge />;
-      default: return null;
-    }
-  };
-
   return (
-    <div className="max-w-5xl mx-auto space-y-6">
-      <div className="flex items-center gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-white">IT Skills Arena</h1>
-          <p className="text-sm text-white/40 mt-1">Challenge yourself and earn XP through gamified learning.</p>
-        </div>
-      </div>
-
+    <div className="max-w-6xl mx-auto py-6 space-y-10">
       {!activeGame ? (
-        <div className="grid md:grid-cols-2 gap-5">
-          {games.map((game) => (
-            <Link
-              key={game.id}
-              href={game.id === "typing" ? "/dashboard/games/menu" : game.id === "quiz" ? "/dashboard/games/quiz" : "#"}
-              onClick={(e) => {
-                if (game.id !== "typing" && game.id !== "quiz") {
-                  e.preventDefault();
-                  setActiveGame(game.id);
-                }
-              }}
-              className="block"
-            >
-              <Card className="p-6 hover:bg-white/[0.06] cursor-pointer group">
-                <div className="flex items-start gap-4">
-                  <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${game.color} flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform`}>
-                    <game.icon className={`w-7 h-7 ${game.iconColor}`} />
-                  </div>
-                  <div className="flex-1">
-                    <h3 className="text-base font-semibold text-white mb-1">{game.title}</h3>
-                    <p className="text-xs text-white/40">{game.desc}</p>
-                  </div>
-                  <ArrowRight className="w-5 h-5 text-white/20 group-hover:text-white/50 transition-colors mt-1" />
+        <>
+          {/* Header Section */}
+          <div className="text-center space-y-2">
+            <h1 className="text-4xl md:text-5xl font-black text-white tracking-tight">
+              Welcome to CodeZone!
+            </h1>
+            <p className="text-sm md:text-base text-slate-400 font-medium">
+              Challenge yourself and earn XP through gamified learning.
+            </p>
+          </div>
+
+          {/* 3 Game Cards Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4">
+            {gameCards.map((game) => (
+              <div
+                key={game.id}
+                className="bg-[#131326] border-2 border-purple-500/60 hover:border-purple-400 shadow-[0_0_25px_rgba(168,85,247,0.3)] hover:shadow-[0_0_35px_rgba(168,85,247,0.5)] rounded-3xl p-5 flex flex-col justify-between transition-all duration-300 group"
+              >
+                {/* Banner Image with Gold Border */}
+                <div className="w-full aspect-[16/10] rounded-2xl border-2 border-yellow-400/90 overflow-hidden mb-5 bg-black/50 shadow-md">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={game.image}
+                    alt={game.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
                 </div>
-              </Card>
-            </Link>
-          ))}
-        </div>
+
+                {/* Text Content & Action Button */}
+                <div className="flex flex-col flex-1 justify-between">
+                  <div className="space-y-1.5 mb-6">
+                    <h3 className="text-lg font-bold text-white tracking-wide">
+                      {game.title}
+                    </h3>
+                    <p className="text-xs text-slate-300 leading-relaxed min-h-[36px]">
+                      {game.desc}
+                    </p>
+                  </div>
+
+                  {game.id === "debug" ? (
+                    <button
+                      onClick={() => setActiveGame("debug")}
+                      className="bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-400 hover:to-green-500 text-white font-extrabold text-xs uppercase tracking-wider px-6 py-2.5 rounded-full shadow-[0_0_15px_rgba(34,197,94,0.6)] hover:shadow-[0_0_25px_rgba(34,197,94,0.8)] transition-all hover:scale-105 active:scale-95 text-center block w-fit"
+                    >
+                      PLAY NOW
+                    </button>
+                  ) : (
+                    <Link
+                      href={game.href}
+                      className="bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-400 hover:to-green-500 text-white font-extrabold text-xs uppercase tracking-wider px-6 py-2.5 rounded-full shadow-[0_0_15px_rgba(34,197,94,0.6)] hover:shadow-[0_0_25px_rgba(34,197,94,0.8)] transition-all hover:scale-105 active:scale-95 text-center block w-fit"
+                    >
+                      PLAY NOW
+                    </Link>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </>
       ) : (
         <div className="space-y-4">
-          <button onClick={() => setActiveGame(null)} className="flex items-center justify-center w-8 h-8 rounded-lg border border-white/[0.08] bg-white/[0.03] text-white/40 hover:bg-white/[0.06] hover:text-white/60 transition-all">
+          <button
+            onClick={() => setActiveGame(null)}
+            className="flex items-center justify-center w-9 h-9 rounded-xl border border-white/10 bg-white/5 text-white/60 hover:bg-white/10 hover:text-white transition-all"
+          >
             <ArrowLeft className="w-4 h-4" />
           </button>
-          <Card className="p-6">
-            <h2 className="text-lg font-semibold text-white mb-4">
-              {games.find((g) => g.id === activeGame)?.title}
-            </h2>
-            {renderGame()}
+          <Card className="p-6 bg-[#131326] border border-purple-500/30">
+            <h2 className="text-lg font-bold text-white mb-4">Bug Buster Challenge</h2>
+            <DebugChallenge />
           </Card>
         </div>
       )}

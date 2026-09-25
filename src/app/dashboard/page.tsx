@@ -1,193 +1,260 @@
 "use client";
 
-import { Card } from "@/components/ui/Card";
-import { Badge } from "@/components/ui/Badge";
-import { Progress } from "@/components/ui/Progress";
 import { useAuth } from "@/components/AuthProvider";
 import { useUserProfile } from "@/lib/useUserProfile";
-import {
-  Clock,
-  Flame,
-  Zap,
-  TrendingUp,
-  Brain,
-  ArrowRight,
-  Calendar,
-  Trophy,
-} from "lucide-react";
+import { Brain, Calendar, FileText, Zap, ArrowRight, Clock, Gamepad2 } from "lucide-react";
 import Link from "next/link";
+
+/* ─── Game data (static display) ─── */
+const games = [
+  {
+    id: "byterush",
+    winRate: 73,
+    xp: 398,
+    xpMax: 500,
+    gradient: "from-[#1a0a3a] to-[#2d1060]",
+    border: "border-purple-600/40",
+    logo: (
+      <div className="flex flex-col items-center select-none mb-4 h-36 justify-center w-full px-2">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/byte-rush.png"
+          alt="BYTE RUSH"
+          className="h-32 w-auto max-w-full object-contain drop-shadow-[0_0_25px_rgba(59,130,246,0.65)] transition-transform duration-300 hover:scale-105"
+        />
+      </div>
+    ),
+  },
+  {
+    id: "bugbuster",
+    winRate: 60,
+    xp: 126,
+    xpMax: 500,
+    gradient: "from-[#0d1a0d] to-[#0f2d1a]",
+    border: "border-green-600/30",
+    logo: (
+      <div className="flex flex-col items-center select-none mb-4 h-36 justify-center w-full px-2">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/bug-buster.png"
+          alt="BUG BUSTER"
+          className="h-32 w-auto max-w-full object-contain drop-shadow-[0_0_25px_rgba(34,197,94,0.65)] transition-transform duration-300 hover:scale-105"
+        />
+      </div>
+    ),
+  },
+  {
+    id: "cardrivals",
+    winRate: 34,
+    xp: 126,
+    xpMax: 500,
+    gradient: "from-[#1a0a00] to-[#3d1a00]",
+    border: "border-yellow-500/40",
+    logo: (
+      <div className="flex flex-col items-center select-none mb-4 h-36 justify-center w-full px-2">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/card-rivals.png"
+          alt="CARD RIVALS"
+          className="h-32 w-auto max-w-full object-contain drop-shadow-[0_0_25px_rgba(234,179,8,0.65)] transition-transform duration-300 hover:scale-105"
+        />
+      </div>
+    ),
+  },
+];
+
+function StatBar({
+  label,
+  value,
+  max,
+  displayValue,
+  color,
+}: {
+  label: string;
+  value: number;
+  max: number;
+  displayValue: string;
+  color: string;
+}) {
+  const pct = Math.min(100, Math.round((value / max) * 100));
+  return (
+    <div className="space-y-1">
+      <div className="flex items-center justify-between text-xs">
+        <span className="text-white/50">{label}</span>
+        <span className="text-white/70 font-medium">{displayValue}</span>
+      </div>
+      <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
+        <div
+          className="h-full rounded-full transition-all duration-700"
+          style={{ width: `${pct}%`, background: color }}
+        />
+      </div>
+    </div>
+  );
+}
+
+function GameCard({ game }: { game: (typeof games)[0] }) {
+  return (
+    <div
+      className={`relative rounded-3xl border ${game.border} bg-gradient-to-b ${game.gradient} p-8 py-10 min-h-[380px] flex flex-col justify-between items-center overflow-hidden shadow-xl hover:border-white/30 transition-all duration-300`}
+    >
+      {game.logo}
+      <div className="w-full space-y-4">
+        <p className="text-xs font-semibold text-white/50 uppercase tracking-widest text-center">
+          Gaming Progress
+        </p>
+        <div className="w-full space-y-4">
+          <StatBar
+            label="Win Rate"
+            value={game.winRate}
+            max={100}
+            displayValue={`${game.winRate}%`}
+            color="linear-gradient(90deg,#22c55e,#4ade80)"
+          />
+          <StatBar
+            label="XP Progress"
+            value={game.xp}
+            max={game.xpMax}
+            displayValue={`${game.xp}/${game.xpMax}`}
+            color="linear-gradient(90deg,#eab308,#fde047)"
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function DashboardPage() {
   const { user } = useAuth();
   const { profile, loading } = useUserProfile();
-  const firstName = user?.user_metadata?.first_name || user?.email?.split("@")[0] || "Student";
-
-  const xpForNextLevel = profile.level * 500;
-  const xpProgress = xpForNextLevel > 0 ? (profile.xp_points / xpForNextLevel) * 100 : 0;
+  const firstName =
+    user?.user_metadata?.first_name ||
+    user?.email?.split("@")[0] ||
+    "Student";
 
   if (loading) {
     return (
-      <div className="space-y-6 max-w-7xl mx-auto">
-        <div className="animate-pulse space-y-6">
-          <div className="h-8 w-64 bg-[#1E293B] rounded-lg" />
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-28 bg-[#1E293B]/50 rounded-2xl" />
-            ))}
-          </div>
-          <div className="h-64 bg-[#1E293B]/50 rounded-2xl" />
+      <div className="space-y-6 max-w-7xl mx-auto animate-pulse">
+        <div className="h-10 w-72 bg-white/5 rounded-xl" />
+        <div className="grid grid-cols-3 gap-4">
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="h-56 bg-white/5 rounded-2xl" />
+          ))}
         </div>
+        <div className="h-24 bg-white/5 rounded-2xl" />
       </div>
     );
   }
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
+    <div className="space-y-8 max-w-7xl mx-auto">
+
       {/* Welcome */}
       <div>
-        <h1 className="text-2xl font-bold text-[#E2E8F0]">Welcome back, {firstName} 👋</h1>
-        <p className="text-sm text-[#64748B] mt-1">Here&apos;s your learning overview for today.</p>
+        <h1 className="text-3xl font-bold text-white">
+          Welcome back, {firstName} 👋
+        </h1>
+        <p className="text-sm text-white/40 mt-1">
+          Here&apos;s your progress overview for today.
+        </p>
       </div>
 
-      {/* Stats Row */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {[
-          { icon: Clock, label: "Study Hours", value: `${profile.study_hours}h`, color: "text-[#0047BB]" },
-          { icon: Flame, label: "Learning Streak", value: `${profile.learning_streak} days`, color: "text-orange-400" },
-          { icon: Zap, label: "XP Points", value: profile.xp_points.toLocaleString(), color: "text-amber-400" },
-        ].map((stat, i) => (
-          <Card key={i} className="p-4">
-            <div className="flex items-start justify-between mb-3">
-              <div className={`w-9 h-9 rounded-xl bg-[#1E293B] flex items-center justify-center ${stat.color}`}>
-                <stat.icon className="w-4 h-4" />
-              </div>
-              <TrendingUp className="w-3.5 h-3.5 text-emerald-400" />
-            </div>
-            <p className="text-2xl font-bold text-[#E2E8F0]">{stat.value}</p>
-            <p className="text-xs text-[#64748B] mt-0.5">{stat.label}</p>
-          </Card>
+      {/* Game Progress Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+        {games.map((game) => (
+          <GameCard key={game.id} game={game} />
         ))}
       </div>
 
-      <div className="grid lg:grid-cols-3 gap-6">
-        {/* Learning Progress */}
-        <Card className="lg:col-span-2 p-6">
-          <div className="flex items-center justify-between mb-5">
-            <h2 className="text-base font-semibold text-[#E2E8F0]">Learning Progress</h2>
-            <Badge variant="info">This Semester</Badge>
-          </div>
-          <div className="space-y-5">
-            {[
-              { subject: "Programming", progress: profile.programming_progress, color: "#0047BB" },
-              { subject: "Database", progress: profile.database_progress, color: "#64748B" },
-              { subject: "Networking", progress: profile.networking_progress, color: "#0047BB" },
-            ].map((item, i) => (
-              <div key={i}>
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-sm text-[#64748B]">{item.subject}</span>
-                  <span className="text-sm font-medium text-[#E2E8F0]">{item.progress}%</span>
-                </div>
-                <Progress value={item.progress} color={item.color} size="md" />
-              </div>
-            ))}
-          </div>
-        </Card>
+      {/* Bottom Row: Screen Time + CTA */}
+      <div className="grid grid-cols-1 md:grid-cols-[220px_1fr] gap-4">
+        {/* Screen Time */}
+        <div className="rounded-2xl border border-white/[0.07] bg-[#0f1117] flex flex-col items-center justify-center gap-1 p-6">
+          <Clock className="w-7 h-7 text-purple-400 mb-1" />
+          <p className="text-4xl font-extrabold text-white">
+            {profile.study_hours > 0 ? `${profile.study_hours}h` : "0h"}
+          </p>
+          <p className="text-xs text-white/40 font-medium tracking-wide uppercase">
+            Screen Time
+          </p>
+        </div>
 
-        {/* Level & Streak */}
-        <div className="space-y-6">
-          <Card className="p-6">
-            <div className="text-center">
-              <div className="w-16 h-16 rounded-2xl bg-[#0047BB] flex items-center justify-center mx-auto mb-3">
-                <Trophy className="w-8 h-8 text-white" />
-              </div>
-              <p className="text-xs text-[#64748B] mb-1">Level</p>
-              <p className="text-3xl font-bold text-[#E2E8F0]">{profile.level}</p>
-              <div className="mt-3">
-                <div className="flex items-center justify-between mb-1">
-                  <span className="text-[10px] text-[#64748B]">XP Progress</span>
-                  <span className="text-[10px] text-[#64748B]">{profile.xp_points}/{xpForNextLevel}</span>
-                </div>
-                <Progress value={profile.xp_points} max={xpForNextLevel} color="#0047BB" size="sm" />
-              </div>
-            </div>
-          </Card>
-
-          <Card className="p-6">
-            <div className="text-center">
-              <div className="w-16 h-16 rounded-2xl bg-[#64748B] flex items-center justify-center mx-auto mb-3">
-                <Flame className="w-8 h-8 text-white" />
-              </div>
-              <p className="text-xs text-[#64748B] mb-1">Study Streak</p>
-              <p className="text-3xl font-bold text-[#E2E8F0]">
-                {profile.learning_streak > 0 ? `🔥 ${profile.learning_streak}` : "0"}
-              </p>
-              <p className="text-xs text-[#64748B] mt-1">
-                {profile.learning_streak > 0
-                  ? `Day${profile.learning_streak !== 1 ? "s" : ""} in a row!`
-                  : "Start studying to build your streak!"}
-              </p>
-            </div>
-          </Card>
+        {/* Earn Points CTA */}
+        <div className="rounded-2xl border border-purple-600/30 bg-gradient-to-r from-[#1a0a3a] to-[#120828] flex items-center gap-6 p-6">
+          <div className="w-14 h-14 rounded-2xl bg-yellow-500/10 border border-yellow-500/20 flex items-center justify-center shrink-0 text-3xl">
+            🏆
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-base font-bold text-white mb-1">
+              Do you want to earn points?
+            </p>
+            <p className="text-sm text-white/50 leading-snug">
+              Play our{" "}
+              <span className="text-purple-400 font-medium">Debugging challenges</span>{" "}
+              and improve your skills.
+              <br />
+              Solve problems,{" "}
+              <span className="text-yellow-400 font-medium">earn points</span>
+              , and climb the leaderboard!
+            </p>
+          </div>
+          <Link
+            href="/dashboard/games"
+            className="shrink-0 flex items-center gap-2 px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 transition-all text-white text-sm font-semibold shadow-lg shadow-purple-900/40"
+          >
+            <Gamepad2 className="w-4 h-4" />
+            Play Games <ArrowRight className="w-4 h-4" />
+          </Link>
         </div>
       </div>
 
-      {/* AI Recommendation */}
-      <Card variant="gradient" className="p-6">
-        <div className="flex flex-col md:flex-row items-start md:items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-[#0047BB]/30 flex items-center justify-center shrink-0">
-            <Brain className="w-6 h-6 text-[#0047BB]" />
-          </div>
-          <div className="flex-1">
-            <h3 className="text-sm font-semibold text-[#E2E8F0] mb-1">AI Recommendation</h3>
-            <p className="text-sm text-[#64748B]">
-              {profile.database_progress < 50 ? (
-                <>
-                  Your database score is <span className="text-amber-400 font-medium">{profile.database_progress}%</span>. Recommended:
-                  <span className="text-[#0047BB] font-medium"> SQL Challenge</span> +{" "}
-                  <span className="text-[#64748B] font-medium">Database Flashcards</span>
-                </>
-              ) : (
-                <>
-                  Great progress! Keep up the momentum with{" "}
-                  <span className="text-[#0047BB] font-medium">AI Flashcard Creator</span> or{" "}
-                  <span className="text-[#64748B] font-medium">Flashcard Review</span>
-                </>
-              )}
-            </p>
-          </div>
-          <div className="flex gap-2">
-            <Link
-              href="/dashboard/games"
-              className="h-9 px-4 flex items-center gap-1.5 bg-[#0047BB] text-white text-xs font-medium rounded-xl hover:bg-[#003A99] transition-all"
-            >
-              Play Games <ArrowRight className="w-3 h-3" />
-            </Link>
-            <Link
-              href="/dashboard/flashcards"
-              className="h-9 px-4 flex items-center gap-1.5 bg-[#1E293B] text-[#E2E8F0] text-xs font-medium rounded-xl hover:bg-[#334155] transition-all border border-[#475569]"
-            >
-              Flashcards
-            </Link>
-          </div>
-        </div>
-      </Card>
-
       {/* Quick Actions */}
       <div>
-        <h2 className="text-base font-semibold text-[#E2E8F0] mb-4">Quick Actions</h2>
+        <h2 className="text-base font-semibold text-white/80 mb-4">Quick Actions</h2>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
-            { href: "/dashboard/assistant", icon: Brain, label: "AI Chat", color: "bg-[#0047BB]/20" },
-            { href: "/dashboard/notes", icon: Calendar, label: "New Note", color: "bg-[#64748B]/20" },
-            { href: "/dashboard/games", icon: Zap, label: "Play Games", color: "bg-[#0047BB]/20" },
+            {
+              href: "/dashboard/assistant",
+              icon: Brain,
+              label: "Bitto AI",
+              accent: "from-purple-600/20 to-purple-800/10",
+              border: "border-purple-600/30",
+              iconColor: "text-purple-400",
+            },
+            {
+              href: "/dashboard/planner",
+              icon: Calendar,
+              label: "Study Planner",
+              accent: "from-emerald-600/20 to-teal-800/10",
+              border: "border-emerald-600/30",
+              iconColor: "text-emerald-400",
+            },
+            {
+              href: "/dashboard/notes",
+              icon: FileText,
+              label: "My Notes",
+              accent: "from-blue-600/20 to-blue-800/10",
+              border: "border-blue-600/30",
+              iconColor: "text-blue-400",
+            },
+            {
+              href: "/dashboard/games",
+              icon: Zap,
+              label: "Play Games",
+              accent: "from-yellow-500/20 to-orange-800/10",
+              border: "border-yellow-500/30",
+              iconColor: "text-yellow-400",
+            },
           ].map((action, i) => (
             <Link key={i} href={action.href}>
-              <Card className="p-5 text-center hover:bg-[#1E293B] cursor-pointer group">
-                <div className={`w-12 h-12 rounded-xl ${action.color} flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform`}>
-                  <action.icon className="w-5 h-5 text-[#0047BB]" />
+              <div
+                className={`rounded-2xl border ${action.border} bg-gradient-to-br ${action.accent} p-5 text-center hover:scale-[1.03] transition-transform cursor-pointer group`}
+              >
+                <div className="w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform">
+                  <action.icon className={`w-5 h-5 ${action.iconColor}`} />
                 </div>
-                <p className="text-sm font-medium text-[#E2E8F0]">{action.label}</p>
-              </Card>
+                <p className="text-sm font-semibold text-white/80">{action.label}</p>
+              </div>
             </Link>
           ))}
         </div>
@@ -195,3 +262,4 @@ export default function DashboardPage() {
     </div>
   );
 }
+

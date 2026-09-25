@@ -15,7 +15,7 @@ const quickActions = [
 const initialMessage = {
   id: "1",
   role: "ai" as const,
-  content: "Hello! I'm your AI Study Assistant. I can help you understand concepts, create flashcards, and more. What would you like to learn about today?",
+  content: "Hello! I'm Bitto AI, your study assistant. I can help you understand concepts, create flashcards, and more. What would you like to learn about today?",
 };
 
 const STORAGE_KEY = "studyai_chat_history";
@@ -191,7 +191,7 @@ function AssistantContent() {
             <Sparkles className="w-5 h-5 text-white" />
           </div>
           <div>
-            <h1 className="text-base font-semibold text-white">AI Study Assistant</h1>
+            <h1 className="text-base font-semibold text-white">Bitto AI</h1>
             <p className="text-xs text-emerald-400 flex items-center gap-1">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
               Online

@@ -14,6 +14,10 @@
   --font-display: var(--font-hanken-grotesk);
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 :root {
   --background: #0B0C16;
   --foreground: #E2E8F0;

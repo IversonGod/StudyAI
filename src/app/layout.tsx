@@ -15,7 +15,7 @@ const hankenGrotesk = Hanken_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: "StudyAI - AI Study Assistant Platform",
+  title: "CritiQuest - AI Study Assistant Platform",
   description: "Your Intelligent Learning Companion for IT Students at Wesleyan University Philippines",
 };
 
